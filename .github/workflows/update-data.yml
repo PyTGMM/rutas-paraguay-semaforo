@@ -1,0 +1,45 @@
+name: Actualizar datos de rutas
+
+on:
+  schedule:
+    # 07:41 y 13:41 en Paraguay (UTC-3), poco despues de los partes del MOPC de las 07:00 y 13:00
+    - cron: "41 10,16 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: pip install requests
+
+      - name: Actualizar data.json
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python scripts/update_data.py
+
+      - name: Publicar cambios
+        run: |
+          if git diff --quiet -- data.json; then
+            echo "Sin cambios en data.json"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          git commit -m "Actualizar datos de rutas $(TZ=America/Asuncion date '+%Y-%m-%d %H:%M')"
+          git push
