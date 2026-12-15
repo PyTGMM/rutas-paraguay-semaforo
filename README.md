@@ -11,9 +11,11 @@ Sitio: https://pytgmm.github.io/rutas-paraguay-semaforo/
 
 ## Actualización automática
 
-Una tarea programada de Claude revisa el estado de las rutas dos veces al día (a las 07:41 y 13:41, hora de Paraguay, poco después de los partes del MOPC de las 07:00 y las 13:00), actualiza data.json y hace commit en main. GitHub Pages republica el sitio con cada commit.
+El flujo de GitHub Actions .github/workflows/update-data.yml corre dos veces al día (07:41 y 13:41, hora de Paraguay, poco después de los partes del MOPC de las 07:00 y las 13:00). Ejecuta scripts/update_data.py, que consulta la API de Anthropic con búsqueda web, valida el resultado y actualiza data.json. Si hay cambios, los sube con un commit en main y GitHub Pages republica el sitio.
 
-Para que la tarea pueda hacer push, la cuenta de GitHub debe estar conectada a Claude y la app de Claude debe tener acceso a este repositorio.
+Requisitos: Actions habilitado y el secreto ANTHROPIC_API_KEY en Settings, Secrets and variables, Actions. También se puede lanzar a mano desde la pestaña Actions con Run workflow.
+
+El script no modifica data.json si la respuesta no pasa la validación (estructura, estados y fuentes que aparezcan en la búsqueda); en ese caso el flujo falla y GitHub lo avisa.
 
 ## Formato de data.json
 
